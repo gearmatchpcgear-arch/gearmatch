@@ -1,4 +1,5 @@
 import type { CategoryId } from "@/lib/gadgets"
+import { GUIDE_MIC_CONNECTION_ANCHOR, GUIDE_MIC_CONNECTION_HREF } from "@/lib/guide-routes"
 
 export type GuidePointBullet = {
   label: string
@@ -10,6 +11,7 @@ export type GuidePointBullet = {
 export type GuidePointSegment =
   | { type: "text"; value: string }
   | { type: "strong"; value: string }
+  | { type: "link"; href: string; value: string }
 
 export type GuidePointSubCard = {
   title: string
@@ -26,6 +28,8 @@ export type GuidePointSubCard = {
 
 export type GuidePoint = {
   head: string
+  /** ハッシュ遷移用（例: /guide/mic#connection） */
+  id?: string
   /** プレーン文（descSegments 未指定時） */
   desc?: string
   /** 説明文（strong 等のインライン強調） */
@@ -70,7 +74,11 @@ export const GAMING_CHAIR_GUIDE_POINTS: GuidePoint[] = [
     descSegments: [
       { type: "text", value: "チェア選びでいちばん後悔しやすいのは、" },
       { type: "strong", value: "身長に対して座面が合わない" },
-      { type: "text", value: "ことです。見た目のデザインより、足裏・腰・太ももの支持を先に確認しましょう。" },
+      {
+        type: "text",
+        value:
+          "ことです。見た目のデザインより、足裏・腰・太ももの支持を先に確認しましょう。迷ったら、身長に合う座面高の下限と、座面幅・奥行き（フラット寄りかホールド寄りか）を最優先で確認すると失敗しにくいです。",
+      },
     ],
     bullets: [
       {
@@ -89,7 +97,7 @@ export const GAMING_CHAIR_GUIDE_POINTS: GuidePoint[] = [
   },
   {
     head: "リクライニング・アームレスト",
-    desc: "1台で「集中」「リラックス」「仮眠」までこなすなら、倒れる角度と肘の置き場所の調整幅が効いてきます。",
+    desc: "1台で「集中」「リラックス」「仮眠」までこなすなら、倒れる角度と肘の置き場所の調整幅が効いてきます。コスパ重視なら155°前後のリクライニングや連動アーム、本格調整を求めるなら4Dアームや180°フラット、という選び分けが判断しやすいです。",
     bullets: [
       {
         label: "リクライニング角度の使い分け",
@@ -107,7 +115,7 @@ export const GAMING_CHAIR_GUIDE_POINTS: GuidePoint[] = [
   },
   {
     head: "フレーム・素材",
-    desc: "フレームは安全と耐久、張地は通気性と手入れのしやすさを決めます。部屋の温度（エアコン有無）と、飲み物をこぼしやすいかも想像して選びましょう。",
+    desc: "フレームは安全と耐久、張地は通気性と手入れのしやすさを決めます。部屋の温度（エアコン有無）と、飲み物をこぼしやすいかも想像して選びましょう。蒸れ対策・肌触りを重視するならファブリック/ベロア/メッシュ、手入れ・耐久性を重視するなら高耐久PUレザー、と部屋環境から決めるとミスマッチを防ぎやすいです。",
     bullets: [
       {
         label: "スチールフレーム・耐荷重",
@@ -160,7 +168,13 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
           { type: "strong", value: "低感度FPSでの振り幅" },
           {
             type: "text",
-            value: "に直結します。体感で確かめるのがいちばん確実です。",
+            value:
+              "に直結します。体感で確かめるのがいちばん確実です。初めて選ぶなら、",
+          },
+          { type: "strong", value: "60g〜80g前後" },
+          {
+            type: "text",
+            value: "を目安にすると、軽すぎず重すぎず扱いやすいです。",
           },
         ],
         bullets: [
@@ -180,7 +194,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "接続方式",
-        desc: "接続は「遅延」と「デスクのストレス」のトレードオフで選ぶのが現実的です。",
+        desc: "接続は「遅延」と「デスクのストレス」のトレードオフで選ぶのが現実的です。取り回しを重視するなら無線、価格や充電の手間を抑えたいなら有線が選びやすいです。",
         bullets: [
           {
             label: "有線",
@@ -206,7 +220,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "持ち方・形状",
-        desc: "同じセンサーでも、持ち方と形が合わないと精度が出ません。まず自分がどれに近いかを意識してから、長さ・高さ・幅を当てはめてください。",
+        desc: "同じセンサーでも、持ち方と形が合わないと精度が出ません。まず自分がどれに近いかを意識してから、長さ・高さ・幅を当てはめてください。かぶせ・つかみ・つまみのどれに近いかを意識し、クセの少ない形状から選ぶと失敗しにくいです。",
         bullets: [
           {
             label: "かぶせ持ち（パーム）",
@@ -228,7 +242,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "ポーリングレート（レポートレート / Hz）",
-        desc: "ポーリングレートは、マウスがPCへ位置情報やクリック信号を送信する頻度（1秒あたりの回数・Hz）のことです。数字が大きいほど更新間隔が短くなり、理論上の遅延が減る一方で、PCのCPU負荷やワイヤレスモデルのバッテリー消費が増えます。",
+        desc: "ポーリングレートは、マウスがPCへ位置情報やクリック信号を送信する頻度（1秒あたりの回数・Hz）のことです。数字が大きいほど更新間隔が短くなり、理論上の遅延が減る一方で、PCのCPU負荷やワイヤレスモデルのバッテリー消費が増えます。初めてなら1000Hzで十分快適なので、まずはそこを基準に、自分の環境に合わせて検討すれば十分です。",
         bullets: [
           {
             label: "1000Hz（1ms間隔）が現在の主流・基準",
@@ -246,7 +260,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "ボタン数",
-        desc: "ボタン数は「普段何の操作をマウス側に寄せたいか」で決まります。多ければ良いわけではなく、押せない位置にあるボタンは誤爆の原因になります。",
+        desc: "ボタン数は「普段何の操作をマウス側に寄せたいか」で決まります。多ければ良いわけではなく、押せない位置にあるボタンは誤爆の原因になります。サイドボタン付きの4〜6ボタン前後が、最初の定番になりやすいです。",
         bullets: [
           {
             label: "5〜6ボタン（左右クリック＋ホイール＋サイド2つ）",
@@ -264,7 +278,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "マウス感度（DPI / CPI）",
-        desc: "DPI/CPIは「上級者向けの高数字」ではなく、センサーが細かい動きをどれだけ正確に送れるかの目安です。",
+        desc: "DPI/CPIは「上級者向けの高数字」ではなく、センサーが細かい動きをどれだけ正確に送れるかの目安です。高DPIにしすぎず、自分が安定して操作できる感度を見つけていくのがポイントです。",
         bullets: [
           {
             label: "実際に使う帯域",
@@ -294,7 +308,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     points: [
       {
         head: "配列（JIS / US）",
-        desc: "配列は見た目の違い以上に、毎日触るキーの位置と、ゲームのデフォルトキーバインドとの相性を決めます。",
+        desc: "配列は見た目の違い以上に、毎日触るキーの位置と、ゲームのデフォルトキーバインドとの相性を決めます。初めて選ぶなら、普段使っているPCや主用途に合わせてJIS/USを選ぶと移行しやすいです。",
         bullets: [
           {
             label: "JIS（日本語配列）",
@@ -319,7 +333,8 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
           { type: "strong", value: "マウスパッド上の可動域" },
           {
             type: "text",
-            value: "を直接奪います。FPSでは肘の置き方まで変わるため、サイズ選びはエイム環境の一部です。",
+            value:
+              "を直接奪います。FPSでは肘の置き方まで変わるため、サイズ選びはエイム環境の一部です。マウス可動域やデスクスペースとのバランスで、TKL以下かフルサイズかを考えると失敗しにくいです。",
           },
         ],
         bullets: [
@@ -343,7 +358,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "内部構造（スイッチ方式）",
-        desc: "スイッチは音と手触りだけでなく、「どれだけ疲れずに同じ操作を繰り返せるか」「ゲーム向け機能が載せられるか」を決めます。",
+        desc: "スイッチは音と手触りだけでなく、「どれだけ疲れずに同じ操作を繰り返せるか」「ゲーム向け機能が載せられるか」を決めます。最初は価格・静音性・扱いやすさから入り、好みに合わせてスイッチ方式を広げていく考え方が無難です。",
         bullets: [
           {
             label: "メカニカル",
@@ -369,7 +384,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "キーキャップ素材（ABS / PBT / PC）",
-        desc: "キャップは毎日触る表面です。素材差は新品時の見た目より、半年〜数年後の手触りと見栄えに効いてきます。",
+        desc: "キャップは毎日触る表面です。素材差は新品時の見た目より、半年〜数年後の手触りと見栄えに効いてきます。まずは予算や見た目で選び、長く使う予定や光らせ方に応じてPBT/PCを意識するとよいです。",
         bullets: [
           {
             label: "ABS",
@@ -390,7 +405,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "磁気スイッチ等で使える機能で、" },
           { type: "strong", value: "押し込み量ではなく「動きの方向」" },
-          { type: "text", value: "に近い感覚でオン/オフが切り替わります。" },
+          {
+            type: "text",
+            value:
+              "に近い感覚でオン/オフが切り替わります。素早いキー離しやストッピングを試したい場合の選択肢として考えるとよいです。",
+          },
         ],
         bullets: [
           {
@@ -409,7 +428,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "ポーリングレート",
-        desc: "ポーリングレート（Hz）は、キーボードがPCへ入力状態を送る頻度です。数字が高いほど「押した瞬間」が画面に近づきやすくなります。",
+        desc: "ポーリングレート（Hz）は、キーボードがPCへ入力状態を送る頻度です。数字が高いほど「押した瞬間」が画面に近づきやすくなります。まずは1000Hzを基準にし、自分の環境に合わせて検討すれば十分です。",
         bullets: [
           {
             label: "125Hz / 500Hz / 1000Hz（1K）",
@@ -439,7 +458,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     points: [
       {
         head: "周波数特性（音域の再現性）",
-        desc: "周波数特性は、マイクがどの高さの音まで拾えるかを示します。人の声は低音（胸の響き）〜高音（子音のシャープさ）に広がるため、帯域の広さが「声の抜け」と「聞き取りやすさ」に直結します。",
+        desc: "周波数特性は、マイクがどの高さの音まで拾えるかを示します。人の声は低音（胸の響き）〜高音（子音のシャープさ）に広がるため、帯域の広さが「声の抜け」と「聞き取りやすさ」に直結します。ダイナミックマイクを検討するなら、声の聞き取りやすさ・中低音のまとまりや耐音圧を確認するとよいです。",
         bullets: [
           {
             label: "低音側（例: 80Hz付近〜）",
@@ -464,7 +483,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "方式選びは音質より先に、" },
           { type: "strong", value: "部屋が静かかどうか" },
-          { type: "text", value: "で決めると失敗が少ないです。" },
+          {
+            type: "text",
+            value:
+              "で決めると失敗が少ないです。環境音や打鍵音を抑えたい場合はダイナミックが軸になり、口元距離とスタンド設置も意識するとよいです。",
+          },
         ],
         bullets: [
           {
@@ -483,7 +506,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "サンプルレート・ビット深度",
-        desc: "サンプルレート（1秒間のサンプル数）とビット深度（音量の段階の細かさ）は、録音データの「解像度」です。配信ソフトが最終的に圧縮しても、入力段階の余裕が編集のしやすさを左右します。",
+        desc: "サンプルレート（1秒間のサンプル数）とビット深度（音量の段階の細かさ）は、録音データの「解像度」です。配信ソフトが最終的に圧縮しても、入力段階の余裕が編集のしやすさを左右します。配信・VCでは24bit/48kHzが基本で、接続先とのレートが一致しているかも確認しましょう。",
         bullets: [
           {
             label: "24bit / 48kHz（配信・通話の定番）",
@@ -508,7 +531,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "リスナーが疲れるのは、声そのものより" },
           { type: "strong", value: "常に混ざる環境音" },
-          { type: "text", value: "であることが多いです。低減機能は「音量を上げる」代わりに使うと効果的です。" },
+          {
+            type: "text",
+            value:
+              "であることが多いです。低減機能は「音量を上げる」代わりに使うと効果的です。マイク自体の集音特性に加え、本体DSPやアプリ側のノイズ抑制を補助的に活かすと考えやすいです。",
+          },
         ],
         bullets: [
           {
@@ -526,8 +553,17 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         ],
       },
       {
+        id: GUIDE_MIC_CONNECTION_ANCHOR,
         head: "接続方式（USB / XLR）",
-        desc: "接続は「今日すぐ使えるか」と「あとから音を作り込めるか」のトレードオフです。",
+        descSegments: [
+          {
+            type: "text",
+            value:
+              "接続は「今日すぐ使えるか」と「あとから音を作り込めるか」のトレードオフです。手軽さ重視ならUSB、音作り・拡張性を重視するならXLR＋オーディオインターフェイス、という目安です。XLR接続で始める場合は、",
+          },
+          { type: "link", href: "/guide/audio-interface", value: "オーディオインターフェイスの選び方" },
+          { type: "text", value: "もあわせて確認すると失敗しにくいです。" },
+        ],
         bullets: [
           {
             label: "USB接続",
@@ -545,7 +581,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "指向性（集音パターン）",
-        desc: "指向性は「どの方向の音を拾い、どの方向を弱めるか」の設計です。配信・VCでは、自分の口元だけを前に出して周囲を抑える設定が鉄板です。",
+        desc: "指向性は「どの方向の音を拾い、どの方向を弱めるか」の設計です。配信・VCでは、自分の口元だけを前に出して周囲を抑える設定が鉄板です。配信・VCはカーディオイドが基本で、横方向の打鍵音や環境音を抑えたい場合はハイパーカーディオイドも選択肢になります。",
         bullets: [
           {
             label: "カーディオイド（単一指向性）",
@@ -575,7 +611,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     points: [
       {
         head: "解像度（画質）",
-        desc: "解像度は、画面に載せる情報の量そのものです。同じ画面サイズでも、ピクセルが多いほど輪郭や肌の質感、背景の小物までなめらかに見えます。",
+        desc: "解像度は、画面に載せる情報の量そのものです。同じ画面サイズでも、ピクセルが多いほど輪郭や肌の質感、背景の小物までなめらかに見えます。コストや会議中心なら1080p、切り抜き余地や高精細な画作り・背景表現まで狙うなら4Kを目安にすると失敗しにくいです。",
         bullets: [
           {
             label: "フルHD（1080p）で足りる場面",
@@ -600,7 +636,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "fpsは1秒間のコマ数で、" },
           { type: "strong", value: "動きの滑らかさと残像感" },
-          { type: "text", value: "を決めます。被写体が動くほど差が出やすい項目です。" },
+          {
+            type: "text",
+            value:
+              "を決めます。被写体が動くほど差が出やすい項目です。通話や固定中心なら30fps、動きのある実演・滑らかさ重視なら60fpsを基準に比較すると判断しやすいです。",
+          },
         ],
         bullets: [
           {
@@ -619,7 +659,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "画角（視野角）",
-        desc: "画角は「カメラが一度にどれだけ広く写すか」です。広いほど部屋が映る反面、顔が小さくなり、生活感の映り込みも増えます。",
+        desc: "画角は「カメラが一度にどれだけ広く写すか」です。広いほど部屋が映る反面、顔が小さくなり、生活感の映り込みも増えます。顔中心・生活感を抑えたいなら60〜78°前後、デスク全景や複数人・背景の雰囲気なら90°前後を、設置距離と合わせて選ぶと失敗しにくいです。",
         bullets: [
           {
             label: "60°〜78°（狭角〜標準）",
@@ -637,7 +677,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "接続方式（USB / HDMI）",
-        desc: "接続は「今日から使う手軽さ」と「どこまで画質を追い込むか」の分岐点です。",
+        desc: "接続は「今日から使う手軽さ」と「どこまで画質を追い込むか」の分岐点です。まずはUSB接続で手軽に始め、将来的に高画質化したい場合にHDMIキャプチャー構成へ広げる流れが王道です。",
         bullets: [
           {
             label: "USB Webカメラ",
@@ -658,7 +698,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "AI機能は、カメラを固定設置したまま" },
           { type: "strong", value: "構図を動的に保つ" },
-          { type: "text", value: "ための補助です。1人運用の配信で特に効きます。" },
+          {
+            type: "text",
+            value:
+              "ための補助です。1人運用の配信で特に効きます。動きながら話す・複数人で使う場面では追跡/フレーミングが便利ですが、照明と背景の整え方もあわせて意識すると失敗しにくいです。",
+          },
         ],
         bullets: [
           {
@@ -688,7 +732,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "サイズと解像度はセットで考えます。同じ24インチでも" },
           { type: "strong", value: "フルHDと4Kでは1ピクセルの粗さ" },
-          { type: "text", value: "が全く違い、視距離と用途で最適解が変わります。" },
+          {
+            type: "text",
+            value:
+              "が全く違い、視距離と用途で最適解が変わります。予算・GPU負荷と用途のバランスを見てサイズと解像度を決めると失敗しにくいです。",
+          },
         ],
         bullets: [
           {
@@ -711,7 +759,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "リフレッシュレートと応答速度",
-        desc: "Hzは「1秒間に何枚絵を更新するか」、応答速度は「ピクセルが色を切り替える速さ」です。どちらも動きの多いシーンで効いてきます。",
+        desc: "Hzは「1秒間に何枚絵を更新するか」、応答速度は「ピクセルが色を切り替える速さ」です。どちらも動きの多いシーンで効いてきます。コスパ重視ならハイリフレッシュレート機、画質と残像の少なさまで追うなら高画質・高速応答機、という選び分けが失敗を減らしやすいです。",
         bullets: [
           {
             label: "リフレッシュレート（60 / 144 / 240Hz など）",
@@ -729,7 +777,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "パネル方式（IPS / VA / TN / OLED）",
-        desc: "液晶（およびOLED）の方式は、色の見え方・黒の深さ・応答・価格のトレードオフです。主に遊ぶジャンルと、映画・編集をどれだけ重視するかで選び分けます。",
+        desc: "液晶（およびOLED）の方式は、色の見え方・黒の深さ・応答・価格のトレードオフです。主に遊ぶジャンルと、映画・編集をどれだけ重視するかで選び分けます。安価なモデルでも、パネル特性・残像・視野角を確認しておくとミスマッチを防ぎやすいです。",
         bullets: [
           {
             label: "IPS",
@@ -762,7 +810,13 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "アームは" },
           { type: "strong", value: "モニターの重さを何年も支え続ける" },
-          { type: "text", value: "部品です。スペック表の耐荷重とVESA穴位置の確認は、購入前の必須作業です。" },
+          {
+            type: "text",
+            value:
+              "部品です。スペック表の耐荷重とVESA穴位置の確認は、購入前の必須作業です。スタンド抜き重量＋1〜2kgの上限余裕だけでなく、軽いモニターでの跳ね上がりを防ぐ下限重量も確認すると失敗しにくいです。サイズ・重量・VESAの確認は、",
+          },
+          { type: "link", href: "/guide/monitor", value: "モニターの選び方" },
+          { type: "text", value: "もあわせて見ると判断しやすいです。" },
         ],
         bullets: [
           {
@@ -781,7 +835,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "駆動方式（ガス / メカニカル）",
-        desc: "駆動方式は「どれだけ頻繁に画面を動かすか」と「同じ位置で固定したいか」のトレードオフです。",
+        desc: "駆動方式は「どれだけ頻繁に画面を動かすか」と「同じ位置で固定したいか」のトレードオフです。予算を抑えて手軽に高さ調整を試すならガス式、長期利用で位置の安定感・耐久性を重視するならメカニカル式、という選び分けが判断しやすいです。",
         bullets: [
           {
             label: "ガススプリング式",
@@ -799,7 +853,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "デスク取り付け（クランプ / グロメット）",
-        desc: "アームの性能以前に、天板への固定が弱いと落下やガタつきの原因になります。デスクの素材と厚みを必ず実測してください。",
+        desc: "アームの性能以前に、天板への固定が弱いと落下やガタつきの原因になります。デスクの素材と厚みを必ず実測してください。賃貸・穴あけ不可ならクランプ優先で、薄い天板では補強プレートの併用で安全性を確保すると失敗しにくいです。",
         bullets: [
           {
             label: "クランプ式（挟み込み）",
@@ -843,7 +897,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         descSegments: [
           { type: "text", value: "端子は「形」ではなく、" },
           { type: "strong", value: "信号の種類（マイク/ライン/Hi-Z）" },
-          { type: "text", value: "を区別するための規格です。間違えると音が小さい・ノイズだらけ・壊れる、のいずれかになりがちです。" },
+          {
+            type: "text",
+            value:
+              "を区別するための規格です。間違えると音が小さい・ノイズだらけ・壊れる、のいずれかになりがちです。手持ち機材と今後の追加予定（マイク単体か、ギター/楽器入力も使うか）から逆算して選ぶと失敗しにくいです。",
+          },
         ],
         bullets: [
           {
@@ -866,7 +924,15 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
       },
       {
         head: "ファンタム電源（+48V）",
-        desc: "コンデンサーマイクは内部の振動板（コンデンサー）を動かすための電源を、信号線上から供給する仕組み＝ファンタム電源（+48V）に依存します。",
+        descSegments: [
+          {
+            type: "text",
+            value:
+              "コンデンサーマイクは内部の振動板（コンデンサー）を動かすための電源を、信号線上から供給する仕組み＝ファンタム電源（+48V）に依存します。コンデンサーマイクを使うなら+48V対応は必須条件で、切り替え時は音量を下げてモニター管理も意識すると安全です。USBマイクとXLRマイクの使い分けは、",
+          },
+          { type: "link", href: GUIDE_MIC_CONNECTION_HREF, value: "マイクの選び方" },
+          { type: "text", value: "もあわせて確認するとよいです。" },
+        ],
         bullets: [
           {
             label: "なぜ+48Vが必要か",
@@ -889,7 +955,11 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
           { type: "strong", value: "時間方向の細かさ" },
           { type: "text", value: "と" },
           { type: "strong", value: "音量方向の余裕" },
-          { type: "text", value: "です。配信と楽曲制作で必要なラインが変わります。" },
+          {
+            type: "text",
+            value:
+              "です。配信と楽曲制作で必要なラインが変わります。配信・録音では24bit/48kHz〜96kHz帯を軸に、PC負荷や用途に合わせて無理のないスペックを選ぶと失敗しにくいです。",
+          },
         ],
         bullets: [
           {

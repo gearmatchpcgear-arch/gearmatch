@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import { GuideCategoryMetadataSync } from "@/components/guide-category-metadata-sync"
 import { GuideCategoryTabUrlSync } from "@/components/guide-category-tab-url-sync"
+import { GuideHashScroll } from "@/components/guide-hash-scroll"
 import { GuideCategoryPageContent } from "@/components/guide-category-page-content"
 import { SitePageShell } from "@/components/site-page-shell"
 import type { CategoryId } from "@/lib/gadgets"
@@ -40,6 +41,9 @@ export function GuideCategoryDedicatedPage({
           <GuideCategoryTabUrlSync category={category} />
         </Suspense>
       ) : null}
+      <Suspense fallback={null}>
+        <GuideHashScroll />
+      </Suspense>
       <Suspense fallback={null}>
         <GuideCategoryPageContent category={category} guideActiveTab={activeTab} />
       </Suspense>

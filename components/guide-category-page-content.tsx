@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Suspense, useEffect, useMemo } from "react"
 import { GuideNav } from "@/components/guide-nav"
 import { GuidePointsSection } from "@/components/guide-points-section"
@@ -21,6 +22,44 @@ import { isGuideTabbedCategory } from "@/lib/guide-tab-config"
 import { getGuideCategoryLabel, type GuideCategorySlug } from "@/lib/guide-routes"
 import { getGuideCategoryDefaultTab, isGuideTabSeoCategory } from "@/lib/guide-tab-seo"
 import { gadgets, getListableGadgets, type CategoryId } from "@/lib/gadgets"
+import { GADGET_EXPLORER_OPEN_FILTER_PARAM } from "@/lib/gadget-explorer-href"
+
+const GUIDE_COMPARE_LIST_CTA: Partial<
+  Record<CategoryId, { before: string; linkLabel: string }>
+> = {
+  mouse: {
+    before: "重量・接続・形状の目安が決まったら、",
+    linkLabel: "マウスの一覧",
+  },
+  keyboard: {
+    before: "配列・サイズ・スイッチの目安が決まったら、",
+    linkLabel: "キーボードの一覧",
+  },
+  mic: {
+    before: "タイプ・接続・指向性の目安が決まったら、",
+    linkLabel: "マイクの一覧",
+  },
+  monitor: {
+    before: "サイズ・Hz・パネルの目安が決まったら、",
+    linkLabel: "モニターの一覧",
+  },
+  "gaming-chair": {
+    before: "フィット・リクライニング・素材の目安が決まったら、",
+    linkLabel: "ゲーミングチェアの一覧",
+  },
+  "audio-interface": {
+    before: "入力・電源・レートの目安が決まったら、",
+    linkLabel: "オーディオインターフェイスの一覧",
+  },
+  camera: {
+    before: "解像度・fps・画角の目安が決まったら、",
+    linkLabel: "カメラの一覧",
+  },
+  "monitor-arm": {
+    before: "耐荷重・VESA・取付方式の目安が決まったら、",
+    linkLabel: "モニターアームの一覧",
+  },
+}
 
 type GuideCategoryPageContentProps = {
   category: GuideCategorySlug
@@ -105,6 +144,25 @@ export function GuideCategoryPageContent({
         layout={currentGuide.pointsLayout}
         boxed={currentGuide.boxed}
       />
+
+      {GUIDE_COMPARE_LIST_CTA[category] ? (
+        <p className="mb-5 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-relaxed text-muted-foreground shadow-sm sm:mb-8 sm:px-6 sm:py-4">
+          {GUIDE_COMPARE_LIST_CTA[category]!.before}
+          <Link
+            href={{
+              pathname: "/",
+              query: {
+                category,
+                [GADGET_EXPLORER_OPEN_FILTER_PARAM]: category,
+              },
+            }}
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {GUIDE_COMPARE_LIST_CTA[category]!.linkLabel}
+          </Link>
+          から価格・スペックで絞り込めます。
+        </p>
+      ) : null}
 
       <GuideCategoryRecommendationsSection
         category={category}

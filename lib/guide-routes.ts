@@ -15,6 +15,10 @@ export function guideCategoryPath(categoryId: CategoryId): string {
   return `/guide/${categoryId}`
 }
 
+/** マイクガイド「ポイント5 接続方式（USB / XLR）」のアンカー */
+export const GUIDE_MIC_CONNECTION_ANCHOR = "connection"
+export const GUIDE_MIC_CONNECTION_HREF = `${guideCategoryPath("mic")}#${GUIDE_MIC_CONNECTION_ANCHOR}`
+
 /** 用途タブ付きカテゴリはデフォルトタブ付きURL（SEO正規URL） */
 export function guideCategoryDefaultHref(categoryId: CategoryId): string {
   const path = guideCategoryPath(categoryId)

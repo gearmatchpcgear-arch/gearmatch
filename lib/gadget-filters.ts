@@ -1938,11 +1938,11 @@ const CATEGORY_FILTER_GROUPS: Record<CategoryId, FilterGroup[]> = {
       label: "マイクタイプ",
       matchMode: "any",
       filters: pickFilters([
+        "mic-type-dynamic",
+        "mic-type-condenser",
         "mic-type-pin",
         "mic-type-conference",
         "mic-type-stand",
-        "mic-type-condenser",
-        "mic-type-dynamic",
         "mic-type-wireless",
         "mic-type-headset",
       ]),

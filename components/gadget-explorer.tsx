@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -9,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react"
+import { useSearchParams } from "next/navigation"
 import {
   ArrowUp,
   Search,
@@ -61,6 +63,11 @@ import {
   productListCountLineClassName,
 } from "@/lib/product-card-layout"
 import { useGadgetDetailHistory } from "@/lib/use-gadget-detail-history"
+import {
+  isGadgetExplorerGuideCategoryReferrer,
+  parseGadgetExplorerCategoryParam,
+  shouldOpenGadgetExplorerSpecFilter,
+} from "@/lib/gadget-explorer-href"
 
 const MAX_COMPARE_ITEMS = 10
 
@@ -199,6 +206,14 @@ function chainPageScrollOnNestedBoundary(event: WheelEvent) {
   }
 }
 
+function GadgetExplorerUrlSync({ onSearch }: { onSearch: (search: string) => void }) {
+  const searchParams = useSearchParams()
+  useLayoutEffect(() => {
+    onSearch(searchParams.toString())
+  }, [searchParams, onSearch])
+  return null
+}
+
 export function GadgetExplorer() {
   const [query, setQuery] = useState("")
   const [activeCategory, setActiveCategory] = useState<CategoryId | "all">("all")
@@ -214,6 +229,34 @@ export function GadgetExplorer() {
   const [showCompare, setShowCompare] = useState(false)
   const [visibleCount, setVisibleCount] = useState(() => getItemsPerPage("medium"))
   const listableGadgets = useMemo(() => getListableGadgets(gadgets, false), [])
+  const skipCategoryScrollCountRef = useRef(1)
+  const appliedCategoryFromUrlRef = useRef(false)
+  const appliedOpenFilterFromUrlRef = useRef(false)
+
+  const applyExplorerSearch = useCallback((search: string) => {
+    const params = new URLSearchParams(search)
+    const category = parseGadgetExplorerCategoryParam(params.get("category"))
+    if (category && !appliedCategoryFromUrlRef.current) {
+      appliedCategoryFromUrlRef.current = true
+      skipCategoryScrollCountRef.current = 2
+      setActiveCategory(category)
+    }
+    const categoryForFilter = category ?? "all"
+    const fromGuideCategory =
+      categoryForFilter !== "all" &&
+      isGadgetExplorerGuideCategoryReferrer(
+        document.referrer,
+        window.location.origin,
+        categoryForFilter,
+      )
+    if (
+      !appliedOpenFilterFromUrlRef.current &&
+      (shouldOpenGadgetExplorerSpecFilter(params, categoryForFilter) || fromGuideCategory)
+    ) {
+      appliedOpenFilterFromUrlRef.current = true
+      setSpecFilterOpen(true)
+    }
+  }, [])
 
   useLayoutEffect(() => {
     if (window.matchMedia(`(min-width: ${MOBILE_CARD_SIZE_MAX_WIDTH_PX + 1}px)`).matches) {
@@ -221,6 +264,10 @@ export function GadgetExplorer() {
       setVisibleCount(getItemsPerPage("large"))
     }
   }, [])
+
+  useLayoutEffect(() => {
+    applyExplorerSearch(window.location.search)
+  }, [applyExplorerSearch])
 
   const searchableGadgets = useMemo(
     () => buildSearchableGadgets(listableGadgets),
@@ -356,10 +403,9 @@ export function GadgetExplorer() {
     setVisibleCount(getItemsPerPage(cardSize))
   }, [query, activeCategory, sortBy, activeFilters, appliedPriceRange, cardSize])
 
-  const skipCategoryScrollRef = useRef(true)
   useEffect(() => {
-    if (skipCategoryScrollRef.current) {
-      skipCategoryScrollRef.current = false
+    if (skipCategoryScrollCountRef.current > 0) {
+      skipCategoryScrollCountRef.current -= 1
       return
     }
     window.scrollTo({ top: 0, behavior: "smooth" })
@@ -482,6 +528,9 @@ export function GadgetExplorer() {
 
   return (
     <div className="pb-28">
+      <Suspense fallback={null}>
+        <GadgetExplorerUrlSync onSearch={applyExplorerSearch} />
+      </Suspense>
       {/* スマホ: 検索・ソート（スクロールで隠れる） */}
       <div className={cn(headerShellClassName, "w-full sm:hidden")}>
         <div className={headerDotOverlayClassName} aria-hidden />

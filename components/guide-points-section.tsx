@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { GuidePoint, GuidePointSegment, GuidePointsLayout } from "@/lib/guide-content"
 import { cn } from "@/lib/utils"
 
@@ -10,15 +11,27 @@ const guidePointProseClassName = cn(guideJapaneseBodyClassName, "text-sm")
 const guidePointBulletProseClassName = cn(guideJapaneseBodyClassName, "text-xs sm:text-sm")
 
 function renderSegments(segments: GuidePointSegment[]) {
-  return segments.map((segment, index) =>
-    segment.type === "strong" ? (
-      <strong key={index} className="font-semibold text-foreground">
-        {segment.value}
-      </strong>
-    ) : (
-      <span key={index}>{segment.value}</span>
-    ),
-  )
+  return segments.map((segment, index) => {
+    if (segment.type === "strong") {
+      return (
+        <strong key={index} className="font-semibold text-foreground">
+          {segment.value}
+        </strong>
+      )
+    }
+    if (segment.type === "link") {
+      return (
+        <Link
+          key={index}
+          href={segment.href}
+          className="font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          {segment.value}
+        </Link>
+      )
+    }
+    return <span key={index}>{segment.value}</span>
+  })
 }
 
 function renderGuidePointDescription(point: GuidePoint) {
@@ -153,7 +166,11 @@ function StackedWideGuidePointCard({
   return (
     <article
       lang="ja"
-      className="w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      id={point.id}
+      className={cn(
+        "w-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm",
+        point.id && "scroll-mt-24",
+      )}
     >
       <div className="border-b border-slate-100 bg-slate-50/60 px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="flex items-start gap-3">
@@ -282,8 +299,10 @@ export function GuidePointsSection({
             return (
               <div
                 key={point.head}
+                id={point.id}
                 className={cn(
                   "rounded-xl border shadow-sm",
+                  point.id && "scroll-mt-24",
                   isCardGrid
                     ? cn(
                         "flex h-full flex-col justify-between border-slate-200 bg-white p-4 sm:p-6",

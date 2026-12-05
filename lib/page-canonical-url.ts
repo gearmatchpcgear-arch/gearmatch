@@ -1,4 +1,5 @@
 import { GADGET_DETAIL_QUERY_PARAM } from "@/lib/gadget-detail-url"
+import { GADGET_EXPLORER_OPEN_FILTER_PARAM } from "@/lib/gadget-explorer-href"
 import {
   buildGuideCategoryTabCanonical,
   isGuideTabSeoCategory,
@@ -14,6 +15,7 @@ import { absoluteSiteUrl, normalizeSitePath } from "@/lib/site-metadata"
 export const GADGET_EXPLORER_UI_QUERY_PARAMS = [
   "category",
   GADGET_DETAIL_QUERY_PARAM,
+  GADGET_EXPLORER_OPEN_FILTER_PARAM,
 ] as const
 
 type SearchParamsLike = {

@@ -1,9 +1,11 @@
 "use client"
 
 import Script from "next/script"
+import Link from "next/link"
 import { useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import type { CategoryId } from "@/lib/gadgets"
+import { GUIDE_MIC_CONNECTION_HREF, guideCategoryPath } from "@/lib/guide-routes"
 import {
   getGuideCategoryDefaultTab,
   getGuideCategoryTabSeo,
@@ -94,6 +96,42 @@ export function GuideCategoryTabSeoArticles({ category, initialTab }: GuideCateg
                 </li>
               ))}
             </ul>
+            {category === "mic" && tabId === "dynamic" ? (
+              <p className={cn("mt-3", guidePointProseClassName)}>
+                XLRマイクを使う場合は、あわせて
+                <Link
+                  href={guideCategoryPath("audio-interface")}
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  オーディオインターフェイスの選び方
+                </Link>
+                も確認すると失敗しにくいです。
+              </p>
+            ) : null}
+            {category === "audio-interface" && tabId === "beginner" ? (
+              <p className={cn("mt-3", guidePointProseClassName)}>
+                XLRマイクやUSBマイクを選ぶ場合は、あわせて
+                <Link
+                  href={GUIDE_MIC_CONNECTION_HREF}
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  マイクの選び方
+                </Link>
+                も確認すると失敗しにくいです。
+              </p>
+            ) : null}
+            {category === "monitor-arm" ? (
+              <p className={cn("mt-3", guidePointProseClassName)}>
+                モニターのサイズ・重量・VESAを確認する場合は、あわせて
+                <Link
+                  href={guideCategoryPath("monitor")}
+                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  モニターの選び方
+                </Link>
+                も確認すると失敗しにくいです。
+              </p>
+            ) : null}
           </section>
         </div>
       </article>

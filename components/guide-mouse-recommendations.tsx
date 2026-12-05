@@ -56,7 +56,10 @@ import {
   guideProductSummaryPanelClassName,
   guideProductTitleTwoLineClassName,
 } from "@/lib/product-card-layout"
-import { buildGadgetExplorerHref } from "@/lib/gadget-explorer-href"
+import {
+  buildGadgetExplorerCategoryHref,
+  buildGadgetExplorerHref,
+} from "@/lib/gadget-explorer-href"
 import { guideCategoryPath } from "@/lib/guide-routes"
 import { useGuideRecommendationTabId } from "@/lib/use-guide-recommendation-tab-id"
 import { cn } from "@/lib/utils"
@@ -192,7 +195,11 @@ export function GuideMouseRecommendations({ pool, seoSlot }: GuideMouseRecommend
 
   return (
     <GuideRecommendationsSection>
-      <GuideRecommendationsHeader categoryLabel="マウス" compareHref="/" />
+      <GuideRecommendationsHeader
+        categoryLabel="マウス"
+        compareHref={buildGadgetExplorerCategoryHref("mouse")}
+        compareLabel="ゲーミングマウスの比較一覧を見る"
+      />
       <GuideRecommendationsTabs
         tabs={GUIDE_MOUSE_TABS}
         selectedId={selectedType}

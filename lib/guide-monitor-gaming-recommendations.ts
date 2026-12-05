@@ -5,7 +5,7 @@ import {
   MONITOR_IODATA_EX_GDQ271UEL_IMAGE_FALLBACKS,
 } from "@/lib/monitor-iodata-ex-gdq271uel"
 import {
-  MONITOR_IODATA_EX_GD251UH_AMAZON_URL,
+  MONITOR_IODATA_EX_GD251UH_AFFILIATE_PURCHASE_URL,
   MONITOR_IODATA_EX_GD251UH_IMAGE,
 } from "@/lib/monitor-iodata-ex-gd251uh"
 import {
@@ -56,30 +56,30 @@ export const GUIDE_MONITOR_GAMING_RECOMMENDATIONS: GuideCategoryRecommendation[]
   },
   {
     id: "guide-monitor-gaming-ex-gd251uh",
-    badge: "24.5型 FHD 240Hz",
+    badge: "24.5型 FHD 260Hz",
     gadgetId: "mon-iodata-ex-gd251uh",
     imageUrl: MONITOR_IODATA_EX_GD251UH_IMAGE,
-    title: "IODATA GCFX EX-GD251UH",
+    title: "IODATA GCFX EX-GD252UHB",
     modelNumber: "IODATA",
     priceLabel: "￥19,980",
-    purchaseUrl: MONITOR_IODATA_EX_GD251UH_AMAZON_URL,
+    purchaseUrl: MONITOR_IODATA_EX_GD251UH_AFFILIATE_PURCHASE_URL,
     guideRating: 4.5,
     guideReviewCount: 484,
-    heading: "競技FPSの定番サイズで、240Hzを“2万円以下”に落とし込む",
+    heading: "競技FPSの定番サイズで、260Hzを“2万円以下”に落とし込む",
     specs: [
       { label: "画面サイズ:", value: "24.5インチ" },
       { label: "解像度:", value: "FHD (1920 x 1080)" },
       { label: "液晶パネルの種類:", value: "HFS (高速応答)" },
-      { label: "リフレッシュレート:", value: "240Hz" },
+      { label: "リフレッシュレート:", value: "260Hz" },
     ],
     reasons: [
       {
         emphasis: "24.5インチFHDは、プロ卓と同じ“視線移動が短い”フレーム",
-        text: "大きすぎる画面は首振りが増え、小さすぎると情報が読みにくい——FPSでは24〜25インチFHDが長年選ばれるサイズです。初めて240Hz環境を組むなら、変数を増やさないこの組み合わせが失敗しにくいです。",
+        text: "大きすぎる画面は首振りが増え、小さすぎると情報が読みにくい——FPSでは24〜25インチFHDが長年選ばれるサイズです。初めて240Hz〜260Hzのハイリフレッシュレート環境を組むなら、変数を増やさないこの組み合わせが失敗しにくいです。",
       },
       {
-        emphasis: "240Hzは、144Hzから“もう戻れない”と感じる人が多いライン",
-        text: "60→144の衝撃に次ぐステップとして、240はマウス・GPUが追いつけばエイムトレースやスワイプの滑らかさが一段上がります。2万円前後でIODATAブランドの240Hzに触れるのは、エントリー〜中級の現実解です。",
+        emphasis: "260Hzは、144Hzから“もう戻れない”と感じる人が多いハイリフレッシュレート帯",
+        text: "60→144Hzの衝撃に次ぐステップとして、260Hz（DisplayPort最大260Hz / HDMI最大240Hz）はマウス・GPUが追いつけばエイムトレースやスワイプの滑らかさが一段上がります。2万円以下でIODATAブランドの260Hzに触れるのは、エントリー〜中級の現実解です。",
       },
       {
         emphasis: "HFS＋ODは、動体シーンの“ぼやけ”を減らす方向のチューニング",
@@ -87,7 +87,7 @@ export const GUIDE_MONITOR_GAMING_RECOMMENDATIONS: GuideCategoryRecommendation[]
       },
       {
         emphasis: "AdaptiveSyncは、fpsが揺れる現実のゲーム向け",
-        text: "常に240fps固定は難しく、fps変動時のカクつきやティアリングを和らげたい人向け。GPU世代問わず、実プレイの快適さを底上げしやすい機能です。",
+        text: "常に260fps固定は難しく、fps変動時のカクつきやティアリングを和らげたい人向け。GPU世代問わず、実プレイの快適さを底上げしやすい機能です。",
       },
     ],
   },

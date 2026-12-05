@@ -101,12 +101,14 @@ export function GuideRecommendationsContentShell({ children }: { children: React
 type GuideRecommendationsHeaderProps = {
   categoryLabel: string
   compareHref?: string
+  compareLabel?: string
   subtitle?: string
 }
 
 export function GuideRecommendationsHeader({
   categoryLabel,
   compareHref = "/",
+  compareLabel = "トップの一覧で比較する →",
   subtitle = guideRecommendationsDefaultSubtitle,
 }: GuideRecommendationsHeaderProps) {
   return (
@@ -123,7 +125,7 @@ export function GuideRecommendationsHeader({
         href={compareHref}
         className="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline sm:pt-1"
       >
-        トップの一覧で比較する →
+        {compareLabel}
       </Link>
     </div>
   )

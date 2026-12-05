@@ -253,7 +253,7 @@ export const monitorLenovoSearch: Gadget[] = [
     name: "Lenovo Legion Y25g-30",
     brand: "Lenovo",
     tagline: "24.5インチ フルHD WLED ゲーミングLCDモニター - 16:9 - ブラック",
-    price: 31800,
+    price: 70438,
     rating: 4,
     reviews: 16,
     image: "https://m.media-amazon.com/images/I/51BqeC5qUnL._AC_SL1500_.jpg",
