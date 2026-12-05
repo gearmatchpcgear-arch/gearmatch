@@ -12,7 +12,6 @@ import {
 } from "react"
 import { useSearchParams } from "next/navigation"
 import {
-  ArrowUp,
   Search,
   X,
   GitCompareArrows,
@@ -71,9 +70,6 @@ import {
 
 const MAX_COMPARE_ITEMS = 10
 
-function scrollToPageTop() {
-  window.scrollTo({ top: 0, behavior: "smooth" })
-}
 const DEFAULT_ITEMS_PER_PAGE = 24
 const SMALL_CARD_ITEMS_PER_PAGE = 100
 
@@ -695,32 +691,21 @@ export function GadgetExplorer() {
                 />
               ))}
             </div>
-            <div className="relative mt-6 flex min-h-11 w-full items-center justify-start sm:min-h-12">
-              <button
-                type="button"
-                onClick={scrollToPageTop}
-                aria-label="ページの先頭へ戻る"
-                className="relative z-10 inline-flex items-center gap-1.5 rounded-xl border border-border/70 bg-card px-3 py-2 text-xs font-semibold text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40 sm:px-4 sm:text-sm"
-              >
-                <ArrowUp className="size-4 shrink-0 text-primary" aria-hidden />
-                ページの先頭へ
-              </button>
-              {hasMoreGadgets ? (
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-28 sm:px-32">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setVisibleCount((count) =>
-                        Math.min(count + getItemsPerPage(cardSize), filtered.length),
-                      )
-                    }
-                    className="pointer-events-auto inline-flex items-center rounded-xl border border-border/70 bg-card px-5 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40"
-                  >
-                    もっと見る（残り {filtered.length - visibleCount} 件）
-                  </button>
-                </div>
-              ) : null}
-            </div>
+            {hasMoreGadgets ? (
+              <div className="mt-6 flex w-full items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setVisibleCount((count) =>
+                      Math.min(count + getItemsPerPage(cardSize), filtered.length),
+                    )
+                  }
+                  className="inline-flex items-center rounded-xl border border-border/70 bg-card px-5 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40"
+                >
+                  もっと見る（残り {filtered.length - visibleCount} 件）
+                </button>
+              </div>
+            ) : null}
           </>
         )}
       </div>

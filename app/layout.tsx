@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { CanonicalFromPathname } from '@/components/canonical-from-pathname'
+import { ScrollToTopButton } from '@/components/scroll-to-top-button'
 import { SiteFooter } from '@/components/site-footer'
 import { getSiteOrigin, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from '@/lib/site-config'
 import './globals.css'
@@ -74,6 +75,7 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </div>
+        <ScrollToTopButton />
         {process.env.NODE_ENV === 'production' && (
           <>
             <GoogleAnalytics gaId="G-QRDBKNHP58" />
