@@ -20,13 +20,21 @@ export const MOUSE_SPREADSHEET_USAGE_TAGS: MouseSpreadsheetUsageTag[] = [
   "pen-mouse",
 ]
 
-/** 絞り込み UI に出す主要タグ（K列 + 名称/スペックから同期） */
-export const MOUSE_USAGE_SPEC_PRIMARY_TAGS: MouseSpreadsheetUsageTag[] = [
-  "gaming",
+/** 用途（グループ内 OR） */
+export const MOUSE_USAGE_PRIMARY_TAGS: MouseSpreadsheetUsageTag[] = ["gaming"]
+
+/** その他の仕様（グループ内 AND） */
+export const MOUSE_OTHER_SPEC_PRIMARY_TAGS: MouseSpreadsheetUsageTag[] = [
   "ergonomic",
   "silent",
   "trackball",
   "side-button",
+]
+
+/** 絞り込み UI に出す主要タグ（K列 + 名称/スペックから同期） */
+export const MOUSE_USAGE_SPEC_PRIMARY_TAGS: MouseSpreadsheetUsageTag[] = [
+  ...MOUSE_USAGE_PRIMARY_TAGS,
+  ...MOUSE_OTHER_SPEC_PRIMARY_TAGS,
 ]
 
 export const MOUSE_USAGE_SPEC_FILTER_LABELS: Record<MouseSpreadsheetUsageTag, string> = {

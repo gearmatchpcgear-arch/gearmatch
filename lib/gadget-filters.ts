@@ -13,6 +13,7 @@ import {
   hasMouseSpreadsheetUsageTag,
   isMouseUsageSpecFilterId,
   matchesMouseUsageSpecFilterId,
+  MOUSE_OTHER_SPEC_PRIMARY_TAGS,
   MOUSE_USAGE_SPEC_FILTER_LABELS,
   MOUSE_USAGE_SPEC_PRIMARY_TAGS,
   mouseUsageSpecFilterId,
@@ -340,6 +341,8 @@ export type FilterGroup = {
   filters: FilterOption[]
   /** 同一グループ内の複数選択: any=OR / all=AND（省略時 any） */
   matchMode?: "any" | "all"
+  /** 指定IDだけグループ内 AND。未選択時は適用せず、残りは matchMode */
+  allMatchFilterIds?: FilterId[]
 }
 
 export type FilterOption = {
@@ -1831,8 +1834,9 @@ const CATEGORY_FILTER_GROUPS: Record<CategoryId, FilterGroup[]> = {
     },
     {
       id: "mouse-specs-usage",
-      label: "用途/その他の仕様",
+      label: "用途/その他の仕様（AND検索）",
       matchMode: "any",
+      allMatchFilterIds: MOUSE_OTHER_SPEC_PRIMARY_TAGS.map((tag) => mouseUsageSpecFilterId(tag)),
       filters: pickFilters([
         ...MOUSE_USAGE_SPEC_PRIMARY_TAGS.map((tag) => mouseUsageSpecFilterId(tag)),
       ]),
@@ -1957,12 +1961,6 @@ const CATEGORY_FILTER_GROUPS: Record<CategoryId, FilterGroup[]> = {
         "mic-feat-asmr",
       ]),
     },
-    {
-      id: "mic-sheet-k",
-      label: "追加機能（K欄）",
-      matchMode: "any",
-      filters: pickFilters(["mic-sheet-k-mute"]),
-    },
   ],
   camera: [
     {
@@ -1989,8 +1987,8 @@ const CATEGORY_FILTER_GROUPS: Record<CategoryId, FilterGroup[]> = {
     },
     {
       id: "features",
-      label: "機能",
-      matchMode: "any",
+      label: "機能(AND検索）",
+      matchMode: "all",
       filters: pickFilters([
         "cam-focus-auto",
         "cam-mic-built-in",
@@ -2343,6 +2341,25 @@ function evaluateGroupFilterMatch(gadget: Gadget, ids: FilterId[], mode: "any" |
   return ids.some((id) => matchFilterId(gadget, id))
 }
 
+function splitGroupFilterChecks(
+  group: FilterGroup,
+  ids: FilterId[],
+): { mode: "any" | "all"; ids: FilterId[] }[] {
+  const allMatchSet = group.allMatchFilterIds?.length
+    ? new Set(group.allMatchFilterIds)
+    : null
+  if (!allMatchSet) {
+    return [{ mode: group.matchMode ?? "any", ids }]
+  }
+
+  const allIds = ids.filter((id) => allMatchSet.has(id))
+  const anyIds = ids.filter((id) => !allMatchSet.has(id))
+  const checks: { mode: "any" | "all"; ids: FilterId[] }[] = []
+  if (anyIds.length > 0) checks.push({ mode: group.matchMode ?? "any", ids: anyIds })
+  if (allIds.length > 0) checks.push({ mode: "all", ids: allIds })
+  return checks
+}
+
 function buildActiveFilterPlan(
   activeFilterIds: FilterId[],
   groups: FilterGroup[],
@@ -2367,13 +2384,11 @@ function buildActiveFilterPlan(
     if (!grouped) ungrouped.push(id)
   }
 
-  const groupChecks = groups
-    .map((group) => {
-      const ids = activeByGroup.get(group.id)
-      if (!ids?.length) return null
-      return { mode: group.matchMode ?? "any", ids }
-    })
-    .filter((check): check is { mode: "any" | "all"; ids: FilterId[] } => check !== null)
+  const groupChecks = groups.flatMap((group) => {
+    const ids = activeByGroup.get(group.id)
+    if (!ids?.length) return []
+    return splitGroupFilterChecks(group, ids)
+  })
 
   return { groupChecks, ungrouped }
 }
