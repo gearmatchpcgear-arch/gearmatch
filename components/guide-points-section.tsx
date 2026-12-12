@@ -1,4 +1,6 @@
 import Link from "next/link"
+import { GuideDatabaseCta } from "@/components/guide-database-cta"
+import type { CategoryId } from "@/lib/gadgets"
 import type { GuidePoint, GuidePointSegment, GuidePointsLayout } from "@/lib/guide-content"
 import { cn } from "@/lib/utils"
 
@@ -155,9 +157,11 @@ function GuidePointBulletList({
 function StackedWideGuidePointCard({
   point,
   index,
+  category,
 }: {
   point: GuidePoint
   index: number
+  category?: CategoryId
 }) {
   const description = renderGuidePointDescription(point)
   const bulletCount = point.bullets?.length ?? 0
@@ -221,6 +225,10 @@ function StackedWideGuidePointCard({
         ) : null}
 
         <GuidePointCallout point={point} />
+
+        {category && point.ctaLead ? (
+          <GuideDatabaseCta category={category} variant="compact" inlineLead={point.ctaLead} />
+        ) : null}
       </div>
     </article>
   )
@@ -233,6 +241,7 @@ type GuidePointsSectionProps = {
   points: GuidePoint[]
   layout?: GuidePointsLayout
   boxed?: boolean
+  category?: CategoryId
 }
 
 export function GuidePointsSection({
@@ -242,6 +251,7 @@ export function GuidePointsSection({
   points,
   layout = "single-column",
   boxed = false,
+  category,
 }: GuidePointsSectionProps) {
   const isStackedWide = layout === "stacked-wide"
   const isFourColumn = layout === "four-column"
@@ -278,7 +288,12 @@ export function GuidePointsSection({
       {isStackedWide ? (
         <div className="flex w-full flex-col gap-4 sm:gap-5">
           {points.map((point, index) => (
-            <StackedWideGuidePointCard key={point.head} point={point} index={index} />
+            <StackedWideGuidePointCard
+              key={point.head}
+              point={point}
+              index={index}
+              category={category}
+            />
           ))}
         </div>
       ) : (
@@ -432,6 +447,13 @@ export function GuidePointsSection({
                     <div className="mt-3">
                       <GuidePointCallout point={point} />
                     </div>
+                  ) : null}
+                  {category && point.ctaLead ? (
+                    <GuideDatabaseCta
+                      category={category}
+                      variant="compact"
+                      inlineLead={point.ctaLead}
+                    />
                   ) : null}
                 </div>
               </div>

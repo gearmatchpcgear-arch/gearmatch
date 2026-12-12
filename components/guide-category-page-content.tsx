@@ -24,10 +24,13 @@ import { gadgets, getListableGadgets, type CategoryId } from "@/lib/gadgets"
 import { GuideDatabaseCta } from "@/components/guide-database-cta"
 
 const GUIDE_DATABASE_INLINE_LEAD: Partial<Record<CategoryId, string>> = {
-  mouse: "重量・接続・形状の目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
-  keyboard: "配列・サイズ・スイッチの目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
+  mouse:
+    "軽量・接続・形状の目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
+  keyboard:
+    "配列・サイズ・ラピッドトリガーの目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
   mic: "タイプ・接続・指向性の目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
-  monitor: "サイズ・Hz・パネルの目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
+  monitor:
+    "24インチ前後・144Hz〜240Hz・パネルの目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
   "gaming-chair":
     "フィット・リクライニング・素材の目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
   "audio-interface":
@@ -35,6 +38,24 @@ const GUIDE_DATABASE_INLINE_LEAD: Partial<Record<CategoryId, string>> = {
   camera: "解像度・画角・機能の目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
   "monitor-arm":
     "耐荷重・VESA・取付方式の目安が決まったら、トップページのデータベースで条件を絞り込んで比較できます。",
+}
+
+const GUIDE_DATABASE_END_LEAD: Partial<Record<CategoryId, string>> = {
+  mouse:
+    "軽量・予算1万円以下・形状など条件が決まったら、トップページのデータベースでマウスを絞り込んで比較できます。",
+  keyboard:
+    "配列・ラピッドトリガー・予算など条件が決まったら、トップページのデータベースでキーボードを絞り込んで比較できます。",
+  mic: "タイプ・接続・予算など条件が決まったら、トップページのデータベースでマイクを絞り込んで比較できます。",
+  monitor:
+    "24インチ・144Hz〜240Hz・予算など条件が決まったら、トップページのデータベースでモニターを絞り込んで比較できます。",
+  "gaming-chair":
+    "座面高・リクライニング・予算など条件が決まったら、トップページのデータベースでゲーミングチェアを絞り込んで比較できます。",
+  "audio-interface":
+    "入力・ループバック・予算など条件が決まったら、トップページのデータベースでオーディオインターフェイスを絞り込んで比較できます。",
+  camera:
+    "解像度・画角・予算など条件が決まったら、トップページのデータベースでカメラを絞り込んで比較できます。",
+  "monitor-arm":
+    "VESA・耐荷重・予算など条件が決まったら、トップページのデータベースでモニターアームを絞り込んで比較できます。",
 }
 
 type GuideCategoryPageContentProps = {
@@ -119,6 +140,7 @@ export function GuideCategoryPageContent({
         points={currentGuide.points}
         layout={currentGuide.pointsLayout}
         boxed={currentGuide.boxed}
+        category={category}
       />
 
       <GuideDatabaseCta
@@ -130,6 +152,12 @@ export function GuideCategoryPageContent({
         category={category}
         pool={listableGadgets}
         guideActiveTab={guideActiveTab}
+      />
+
+      <GuideDatabaseCta
+        category={category}
+        variant="end"
+        inlineLead={GUIDE_DATABASE_END_LEAD[category]}
       />
     </div>
   )

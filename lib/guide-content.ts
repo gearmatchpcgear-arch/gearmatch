@@ -47,6 +47,8 @@ export type GuidePoint = {
   calloutSegments?: GuidePointSegment[]
   /** two-column レイアウトで md:col-span-2 */
   fullWidth?: boolean
+  /** ポイント末尾のデータベース誘導（該当カテゴリー＋絞り込みオープン） */
+  ctaLead?: string
 }
 
 export type GuidePointsLayout =
@@ -139,17 +141,33 @@ export const GAMING_CHAIR_GUIDE_POINTS: GuidePoint[] = [
       },
     ],
   },
+  {
+    head: "予算・コスパの目安",
+    desc: "見た目のRGBより、座面高の適合とランバーの有無を優先すると失敗しにくいです。エントリーは見た目を抑えた3万円前後、長時間の在宅なら調整幅のある中価格帯を検討します。",
+    bullets: [
+      {
+        label: "安いモデルで落とさない点",
+        text: "座面高の下限、耐荷重、アームレストの上下だけでも合うかを先に見ます。色や発光より、足裏が床につくか・腰が空かないかの方が長時間の疲れに直結します。",
+      },
+      {
+        label: "コスパが取りやすい選び方",
+        text: "リクライニングのロック、ランバーの位置、座面の奥行きが自分の体に入るモデルを残し、その中で価格を比較するとミスマッチが減ります。",
+      },
+    ],
+    ctaLead:
+      "座面高・リクライニング・予算で候補を絞るなら、トップページのデータベースが便利です。",
+  },
 ]
 
 export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
   mouse: {
-    title: "失敗しないマウスの選び方",
+    title: "失敗しないマウスの選び方｜軽量・コスパ・FPS向け",
     subtitle:
-      "ゲームでも作業でも「買ってから合わなかった」と後悔しやすい項目を、実際の操作感の観点から整理しました。",
+      "FPS向けの軽量モデル、予算1万円以下のコスパ機、接続・形状まで。買ってから合わなかった項目を、操作感の観点から整理しました。",
     pointsLayout: "stacked-wide",
     points: [
       {
-        head: "重量（軽さ）",
+        head: "重量（軽さ）｜FPS向けの軽量マウス",
         descSegments: [
           {
             type: "text",
@@ -191,6 +209,26 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
             text: "競技寄りのFPS・BRは60g前後を基準に。オフィス中心なら80〜100gでも問題になりにくいです。店頭や知人の端末で「自分の持ち方で何時間持てるか」を試しましょう。",
           },
         ],
+      },
+      {
+        head: "予算1万円以下・コスパの目安",
+        desc: "初めて買うなら、センサーの安定した1万円前後の有線・軽量モデルから入るのが失敗しにくいです。無線や多ボタンは、使い方が固まってからのステップアップでも十分です。",
+        bullets: [
+          {
+            label: "1万円以下で見るポイント",
+            text: "実績のあるセンサー名、左右クリックの耐久、サイドボタンの押しやすさを優先します。見た目のRGBより、60〜80g前後の扱いやすさの方が後悔は少ないです。",
+          },
+          {
+            label: "コスパ機の選び方",
+            text: "有線・軽量・左右対称はエントリーで組み合わせやすい条件です。無線や8000Hzは、144Hz以上のモニターと競技まで詰める段階で検討すれば十分です。",
+          },
+          {
+            label: "データベースで絞り込む",
+            text: "重量・接続・価格帯を指定すると候補がすぐ比較できます。軽量FPS向けと在宅向けを混ぜて見ないことがコツです。",
+          },
+        ],
+        ctaLead:
+          "軽量・有線・1万円以下など、条件で候補を絞るならトップページのデータベースが便利です。",
       },
       {
         head: "接続方式",
@@ -301,9 +339,9 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     ],
   },
   keyboard: {
-    title: "失敗しないキーボードの選び方",
+    title: "失敗しないキーボードの選び方｜配列・ラピッドトリガー",
     subtitle:
-      "配列・サイズ・スイッチは「スペック表」だけでは分かりにくいので、普段のタイピングとゲーム操作への影響で選び方を整理しました。",
+      "配列・サイズ・スイッチに加え、競技FPS向けのラピッドトリガーまで。スペック表だけでは分かりにくい体感差を、タイピングとゲーム操作で整理しました。",
     pointsLayout: "stacked-wide",
     points: [
       {
@@ -401,7 +439,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         ],
       },
       {
-        head: "ラピッドトリガー",
+        head: "ラピッドトリガー（競技FPS向け）",
         descSegments: [
           { type: "text", value: "磁気スイッチ等で使える機能で、" },
           { type: "strong", value: "押し込み量ではなく「動きの方向」" },
@@ -425,6 +463,8 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
             text: "角待ちの出入りや、短い距離の前後移動（ピーク）のように「押す→離す」を高頻度で繰り返す場面で差が出やすいです。設定できるアクチュエーション（作動点）とセットで、自分の押し方に合わせて調整できるかを確認しましょう。",
           },
         ],
+        ctaLead:
+          "ラピッドトリガー対応や配列で候補を絞るなら、トップページのデータベースが便利です。",
       },
       {
         head: "ポーリングレート",
@@ -451,9 +491,9 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     ],
   },
   mic: {
-    title: "失敗しないマイクの選び方",
+    title: "失敗しないマイクの選び方｜安い・配信・接続",
     subtitle:
-      "スペック表の数字だけでは「聞こえ方」は想像しづらいので、部屋の環境と用途（配信・VC・録音）から選び方を整理しました。",
+      "安いUSB一本からXLR配信構成まで。スペック表の数字だけでは聞こえ方が想像しづらいので、部屋の環境と用途（配信・VC・録音）から選び方を整理しました。",
     pointsLayout: "stacked-wide",
     points: [
       {
@@ -604,9 +644,9 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     ],
   },
   camera: {
-    title: "失敗しないカメラの選び方",
+    title: "失敗しないカメラの選び方｜安い・画質・配信",
     subtitle:
-      "Webカメラ選びは「画素数だけ」では決まりません。会議・配信・Vlogそれぞれで、解像度・fps・画角の優先順位が変わります。",
+      "安いWebカメラから配信向けまで。画素数だけでは決まらないので、会議・配信・Vlogそれぞれで解像度・fps・画角の優先順位を整理しました。",
     pointsLayout: "stacked-wide",
     points: [
       {
@@ -722,13 +762,13 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     ],
   },
   monitor: {
-    title: "失敗しないモニターの選び方",
+    title: "失敗しないモニターの選び方｜安い・144Hz〜240Hz・24インチ",
     subtitle:
-      "モニターはサイズ・Hz・パネルの組み合わせで体験が大きく変わります。ゲーム・仕事・映画の「主用途」から逆算して選ぶと後悔が少ないです。",
+      "24インチ前後の144Hz〜240Hz、安いコスパ機からWQHDまで。サイズ・Hz・パネルを用途から逆算すると後悔が少ないです。",
     pointsLayout: "stacked-wide",
     points: [
       {
-        head: "画面サイズと解像度",
+        head: "画面サイズと解像度｜24インチ前後の目安",
         descSegments: [
           { type: "text", value: "サイズと解像度はセットで考えます。同じ24インチでも" },
           { type: "strong", value: "フルHDと4Kでは1ピクセルの粗さ" },
@@ -758,7 +798,7 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
         ],
       },
       {
-        head: "リフレッシュレートと応答速度",
+        head: "リフレッシュレートと応答速度｜144Hz〜240Hz",
         desc: "Hzは「1秒間に何枚絵を更新するか」、応答速度は「ピクセルが色を切り替える速さ」です。どちらも動きの多いシーンで効いてきます。コスパ重視ならハイリフレッシュレート機、画質と残像の少なさまで追うなら高画質・高速応答機、という選び分けが失敗を減らしやすいです。",
         bullets: [
           {
@@ -797,10 +837,34 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
           },
         ],
       },
+      {
+        head: "予算・コスパの目安（安い・144Hz〜240Hz）",
+        desc: "ゲーミングモニターは、まず「24インチ前後のフルHD・144Hz以上」で体験が大きく変わります。画質や27インチWQHDは、そのあと予算とGPUに余裕が出てから足す考え方で十分です。",
+        bullets: [
+          {
+            label: "2万円前後のコスパ帯",
+            text: "24インチ・フルHD・144〜180HzのIPSは、初めてのゲーミングモニターとして選びやすい価格帯です。応答速度の表記（GtG/MPRT）とオーバードライブの調整可否を確認すると、安いモデルでも残像の失敗を減らせます。",
+          },
+          {
+            label: "競技FPSなら24インチ前後",
+            text: "視線移動が短く、フルHDならGPU負荷も抑えやすいです。27インチは作業兼用や没入感向きで、競技一本なら無理に大きくしなくてよいことが多いです。",
+          },
+          {
+            label: "144Hzと240Hzの分岐",
+            text: "60Hzからの乗り換えなら144Hzの体感差が大きく、コスパも取りやすいです。240Hzはフレームレートを安定して出せるGPUと、エイムを詰める競技向け。まずは144Hzで十分か、240Hzまで必要かを用途で分けましょう。",
+          },
+          {
+            label: "データベースで絞り込む",
+            text: "サイズ・リフレッシュレート・価格帯を指定すると、安い144Hz機と240Hz機を混ぜずに比較できます。",
+          },
+        ],
+        ctaLead:
+          "24インチ・144Hz〜240Hz・予算で候補を絞るなら、トップページのデータベースが便利です。",
+      },
     ],
   },
   "monitor-arm": {
-    title: "失敗しないモニターアームの選び方",
+    title: "失敗しないモニターアームの選び方｜安い・VESA・耐荷重",
     subtitle:
       "アーム選びで失敗しやすいのは「似た見た目の安いモデル」です。モニターの重量・VESA・デスクの構造を先に揃えると安全です。",
     pointsLayout: "stacked-wide",
@@ -832,6 +896,8 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
             text: "①モニター重量（スタンド除く）②VESAピッチ③アームの最大・最小VESAと耐荷重④付属ネジの長さ（モニター側の規格 M4/M6 等）。この4点が揃って初めて候補に入れます。",
           },
         ],
+        ctaLead:
+          "VESA・耐荷重・取付方式で候補を絞るなら、トップページのデータベースが便利です。",
       },
       {
         head: "駆動方式（ガス / メカニカル）",
@@ -880,16 +946,16 @@ export const GUIDE_CONTENTS: Record<CategoryId, GuideContent> = {
     ],
   },
   "gaming-chair": {
-    title: "失敗しないゲーミングチェアの選び方",
+    title: "失敗しないゲーミングチェアの選び方｜安い・座り心地・コスパ",
     subtitle:
-      "ゲーミングチェアは見た目で選ぶとサイズミスが起きやすいです。足裏・腰・肘の支持から、長時間の疲れ方を想像して選びましょう。",
+      "ゲーミングチェアは見た目で選ぶとサイズミスが起きやすいです。足裏・腰・肘の支持から、長時間の疲れ方とコスパを想像して選びましょう。",
     pointsLayout: "stacked-wide",
     points: GAMING_CHAIR_GUIDE_POINTS,
   },
   "audio-interface": {
-    title: "失敗しないオーディオインターフェイスの選び方",
+    title: "失敗しないオーディオインターフェイスの選び方｜安い・配信・入力",
     subtitle:
-      "オーディオIFは「入力の種類」と「電源」で失敗します。持っているマイク・楽器の端子から逆算して選ぶと安全です。",
+      "オーディオIFは「入力の種類」と「電源」で失敗します。持っているマイク・楽器の端子から逆算して、安い入門機か配信向けかを選ぶと安全です。",
     pointsLayout: "stacked-wide",
     points: [
       {

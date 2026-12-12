@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import type { CategoryId } from "@/lib/gadgets"
+import { GuideDatabaseCta } from "@/components/guide-database-cta"
 import { GUIDE_MIC_CONNECTION_HREF, guideCategoryPath } from "@/lib/guide-routes"
 import {
   getGuideCategoryDefaultTab,
@@ -75,6 +76,12 @@ export function GuideCategoryTabSeoArticles({ category, initialTab }: GuideCateg
 
         <div className="min-w-0 space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-5">
           <p className={guidePointProseClassName}>{seo.intro}</p>
+
+          <GuideDatabaseCta
+            category={category}
+            variant="compact"
+            inlineLead="この用途に合う候補は、トップページのデータベースで条件を絞り込んで比較できます。"
+          />
 
           <section aria-labelledby={`guide-${category}-faq-heading-${tabId}`}>
             <h3
