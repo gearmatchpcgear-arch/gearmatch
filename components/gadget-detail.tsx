@@ -161,6 +161,7 @@ export function GadgetDetail({
   const shopLinkButton = (
     <ShopLink
       gadget={gadget}
+      trackDbOutbound
       className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4"
     />
   )

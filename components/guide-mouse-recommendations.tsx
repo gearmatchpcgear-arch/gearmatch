@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { Suspense, useMemo, type ReactNode } from "react"
 import { CheckCircle2 } from "lucide-react"
 import {
@@ -56,6 +55,7 @@ import {
   guideProductSummaryPanelClassName,
   guideProductTitleTwoLineClassName,
 } from "@/lib/product-card-layout"
+import { GadgetExplorerQueryLink } from "@/components/gadget-explorer-query-link"
 import {
   buildGadgetExplorerCategoryHref,
   buildGadgetExplorerHref,
@@ -129,12 +129,12 @@ function GuideMouseProductTitle({
   }
   return (
     <h3 className={guideProductTitleTwoLineClassName}>
-      <Link
+      <GadgetExplorerQueryLink
         href={buildGadgetExplorerHref("mouse", gadgetId)}
         className="text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
       >
         {title}
-      </Link>
+      </GadgetExplorerQueryLink>
     </h3>
   )
 }

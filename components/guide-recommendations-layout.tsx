@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
 import { type ReactNode } from "react"
+import { GadgetExplorerQueryLink } from "@/components/gadget-explorer-query-link"
 import { buildGuideRecommendationTabHref } from "@/lib/guide-recommendation-tab-url"
 import {
   guideRecommendationsCardItemClassName,
@@ -121,12 +122,12 @@ export function GuideRecommendationsHeader({
         <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">{subtitle}</p>
         <GuideRecommendationsPriceDisclaimer className="mt-1.5 sm:mt-2" />
       </div>
-      <Link
+      <GadgetExplorerQueryLink
         href={compareHref}
         className="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline sm:pt-1"
       >
         {compareLabel}
-      </Link>
+      </GadgetExplorerQueryLink>
     </div>
   )
 }

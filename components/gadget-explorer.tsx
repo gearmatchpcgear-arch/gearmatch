@@ -63,10 +63,17 @@ import {
 } from "@/lib/product-card-layout"
 import { useGadgetDetailHistory } from "@/lib/use-gadget-detail-history"
 import {
+  consumeGadgetExplorerLandingIntent,
   isGadgetExplorerGuideCategoryReferrer,
   parseGadgetExplorerCategoryParam,
   shouldOpenGadgetExplorerSpecFilter,
 } from "@/lib/gadget-explorer-href"
+import {
+  trackDbCategoryChange,
+  trackDbFilterApply,
+  trackDbProductClick,
+  trackDbSearch,
+} from "@/lib/db-analytics"
 
 const MAX_COMPARE_ITEMS = 10
 
@@ -175,6 +182,10 @@ function sortGadgets(list: Gadget[], sortBy: SortOption) {
   }
 }
 
+function countActiveFilters(filterIds: FilterId[], priceRange: AppliedPriceRange) {
+  return filterIds.length + (isPriceRangeActive(priceRange) ? 1 : 0)
+}
+
 function wheelDeltaY(event: WheelEvent, element: HTMLElement): number {
   const { deltaY, deltaMode } = event
   if (deltaY === 0) return 0
@@ -228,10 +239,20 @@ export function GadgetExplorer() {
   const skipCategoryScrollCountRef = useRef(1)
   const appliedCategoryFromUrlRef = useRef(false)
   const appliedOpenFilterFromUrlRef = useRef(false)
+  const searchEventReadyRef = useRef(false)
+  const lastSentSearchQueryRef = useRef<string | null>(null)
+  const searchAnalyticsTimerRef = useRef<number | null>(null)
+  const priceAnalyticsTimerRef = useRef<number | null>(null)
+  const activeCategoryRef = useRef(activeCategory)
+  activeCategoryRef.current = activeCategory
+  const activeFiltersRef = useRef(activeFilters)
+  activeFiltersRef.current = activeFilters
 
   const applyExplorerSearch = useCallback((search: string) => {
     const params = new URLSearchParams(search)
-    const category = parseGadgetExplorerCategoryParam(params.get("category"))
+    const landingIntent = consumeGadgetExplorerLandingIntent()
+    const category =
+      parseGadgetExplorerCategoryParam(params.get("category")) ?? landingIntent?.category ?? null
     if (category && !appliedCategoryFromUrlRef.current) {
       appliedCategoryFromUrlRef.current = true
       skipCategoryScrollCountRef.current = 2
@@ -245,9 +266,13 @@ export function GadgetExplorer() {
         window.location.origin,
         categoryForFilter,
       )
+    const fromLandingIntent =
+      Boolean(landingIntent?.openFilter) && landingIntent?.category === categoryForFilter
     if (
       !appliedOpenFilterFromUrlRef.current &&
-      (shouldOpenGadgetExplorerSpecFilter(params, categoryForFilter) || fromGuideCategory)
+      (shouldOpenGadgetExplorerSpecFilter(params, categoryForFilter) ||
+        fromGuideCategory ||
+        fromLandingIntent)
     ) {
       appliedOpenFilterFromUrlRef.current = true
       setSpecFilterOpen(true)
@@ -321,6 +346,21 @@ export function GadgetExplorer() {
     resolveGadgetById,
   )
 
+  const handleOpenGadget = useCallback(
+    (id: string) => {
+      const gadget = gadgetById.get(id)
+      if (gadget) {
+        trackDbProductClick({
+          category: gadget.category,
+          productId: gadget.id,
+          productName: gadget.name,
+        })
+      }
+      openGadgetDetail(id)
+    },
+    [gadgetById, openGadgetDetail],
+  )
+
   const compareIdSet = useMemo(() => new Set(compareIds), [compareIds])
   const compareAtMax = compareIds.length >= MAX_COMPARE_ITEMS
 
@@ -342,12 +382,27 @@ export function GadgetExplorer() {
   }, [allowedFilterIds])
 
   function selectCategory(category: CategoryId | "all") {
+    if (category === activeCategory) return
     setActiveCategory(category)
+    trackDbCategoryChange(category)
   }
 
   function clearAllFilters() {
+    if (priceAnalyticsTimerRef.current != null) {
+      window.clearTimeout(priceAnalyticsTimerRef.current)
+      priceAnalyticsTimerRef.current = null
+    }
+    const hadFilters =
+      activeFilters.length > 0 || isPriceRangeActive(appliedPriceRange)
     setActiveFilters([])
     setAppliedPriceRange(EMPTY_PRICE_RANGE)
+    if (hadFilters) {
+      trackDbFilterApply({
+        category: activeCategory,
+        filterGroup: "clear_all",
+        activeFilterCount: 0,
+      })
+    }
   }
 
   function resetAllConditions() {
@@ -384,9 +439,49 @@ export function GadgetExplorer() {
 
   const isPriceFiltered = isPriceRangeActive(appliedPriceRange)
 
-  function clearPriceFilter() {
-    setAppliedPriceRange(EMPTY_PRICE_RANGE)
+  function sendSearchAnalytics(nextQuery: string) {
+    const trimmed = nextQuery.trim()
+    if (lastSentSearchQueryRef.current === trimmed) return
+    lastSentSearchQueryRef.current = trimmed
+    trackDbSearch({
+      category: activeCategoryRef.current,
+      queryLength: trimmed.length,
+    })
   }
+
+  function clearPriceFilter() {
+    if (priceAnalyticsTimerRef.current != null) {
+      window.clearTimeout(priceAnalyticsTimerRef.current)
+      priceAnalyticsTimerRef.current = null
+    }
+    const wasActive = isPriceRangeActive(appliedPriceRange)
+    setAppliedPriceRange(EMPTY_PRICE_RANGE)
+    if (wasActive) {
+      trackDbFilterApply({
+        category: activeCategory,
+        filterGroup: "price",
+        activeFilterCount: activeFilters.length,
+      })
+    }
+  }
+
+  const handlePriceApply = useCallback(
+    (range: AppliedPriceRange) => {
+      setAppliedPriceRange(range)
+      if (priceAnalyticsTimerRef.current != null) {
+        window.clearTimeout(priceAnalyticsTimerRef.current)
+      }
+      priceAnalyticsTimerRef.current = window.setTimeout(() => {
+        trackDbFilterApply({
+          category: activeCategoryRef.current,
+          filterGroup: "price",
+          activeFilterCount: countActiveFilters(activeFiltersRef.current, range),
+        })
+        priceAnalyticsTimerRef.current = null
+      }, 400)
+    },
+    [],
+  )
 
   const filtered = useMemo(() => {
     const list = categoryQueryPool.filter(
@@ -398,6 +493,35 @@ export function GadgetExplorer() {
   useEffect(() => {
     setVisibleCount(getItemsPerPage(cardSize))
   }, [query, activeCategory, sortBy, activeFilters, appliedPriceRange, cardSize])
+
+  useEffect(() => {
+    if (!searchEventReadyRef.current) {
+      searchEventReadyRef.current = true
+      lastSentSearchQueryRef.current = query.trim()
+      return
+    }
+    if (searchAnalyticsTimerRef.current != null) {
+      window.clearTimeout(searchAnalyticsTimerRef.current)
+    }
+    searchAnalyticsTimerRef.current = window.setTimeout(() => {
+      sendSearchAnalytics(query)
+      searchAnalyticsTimerRef.current = null
+    }, 500)
+    return () => {
+      if (searchAnalyticsTimerRef.current != null) {
+        window.clearTimeout(searchAnalyticsTimerRef.current)
+        searchAnalyticsTimerRef.current = null
+      }
+    }
+  }, [query])
+
+  useEffect(() => {
+    return () => {
+      if (priceAnalyticsTimerRef.current != null) {
+        window.clearTimeout(priceAnalyticsTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (skipCategoryScrollCountRef.current > 0) {
@@ -438,9 +562,21 @@ export function GadgetExplorer() {
     )
   }, [])
 
-  const toggleFilter = useCallback((id: FilterId) => {
-    setActiveFilters((prev) => toggleFilterSelection(prev, id))
-  }, [])
+  const toggleFilter = useCallback(
+    (id: FilterId) => {
+      const next = toggleFilterSelection(activeFiltersRef.current, id)
+      setActiveFilters(next)
+      const group = visibleFilterGroups.find((item) =>
+        item.filters.some((filter) => filter.id === id),
+      )
+      trackDbFilterApply({
+        category: activeCategoryRef.current,
+        filterGroup: group?.id ?? "unknown",
+        activeFilterCount: countActiveFilters(next, appliedPriceRange),
+      })
+    },
+    [appliedPriceRange, visibleFilterGroups],
+  )
 
   useEffect(() => {
     if (!specFilterOpen) return
@@ -463,6 +599,10 @@ export function GadgetExplorer() {
         type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onBlur={() => sendSearchAnalytics(query)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") sendSearchAnalytics(query)
+        }}
         placeholder="メーカー名・特徴等の調べたい情報で検索"
         aria-label="ガジェットを検索"
         className="w-full rounded-2xl border border-border/70 bg-card py-3 pl-10 pr-10 text-sm text-foreground shadow-sm placeholder:text-muted-foreground/70 focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-ring"
@@ -590,7 +730,7 @@ export function GadgetExplorer() {
             <PriceRangeFilter
               appliedRange={appliedPriceRange}
               sliderMax={priceSliderMax}
-              onApply={setAppliedPriceRange}
+              onApply={handlePriceApply}
               onClear={clearPriceFilter}
               hideTitle
               className="px-1 py-1"
@@ -684,7 +824,7 @@ export function GadgetExplorer() {
                   key={g.purchaseUrl || g.id}
                   gadget={g}
                   size={cardSize}
-                  onOpen={openGadgetDetail}
+                  onOpen={handleOpenGadget}
                   onToggleCompare={toggleCompare}
                   isComparing={compareIdSet.has(g.id)}
                   compareDisabled={compareAtMax}

@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import type { ReactNode } from "react"
+import { GadgetExplorerQueryLink } from "@/components/gadget-explorer-query-link"
 import {
   guideProductMetaLineClassName,
   guideProductPriceSlotClassName,
@@ -66,12 +66,12 @@ export function GuideRecommendationProductSummary({
 
       <h3 className={guideProductTitleTwoLineClassName}>
         {titleHref ? (
-          <Link
+          <GadgetExplorerQueryLink
             href={titleHref}
             className="text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
             {title}
-          </Link>
+          </GadgetExplorerQueryLink>
         ) : (
           title
         )}
